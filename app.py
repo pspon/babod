@@ -5,6 +5,7 @@ from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
 import pytz
 import json
+from workouts import WORKOUT_DAYS, DAY_ICONS, get_or_create_worksheet
 
 # Authenticate with Google Sheets API.
 def authenticate_google_sheets():
@@ -23,7 +24,7 @@ def get_workout_template(template_name):
     sheet_id = '1xkPGxluU_EYHz0eWPXnzq-VZMVedl-hgqzeEVp6eLTU'
     client = authenticate_google_sheets()
     sheet = client.open_by_key(sheet_id)
-    worksheet = sheet.worksheet(template_name)
+    worksheet = get_or_create_worksheet(sheet, template_name)
     return worksheet.get_all_records()
 
 # Fetch today’s completed workouts.
@@ -79,8 +80,7 @@ def main():
     #st.write("Layout mode:", layout_mode)
 
     completed_workouts_today = get_completed_workouts_today()
-    workout_days = ["Day 1", "Day 2", "Day 3"]
-    #workout_days = ["Day 2", "Day 3"]
+    workout_days = WORKOUT_DAYS
 
     # Get all workouts to initialize weights
     all_workouts = []
@@ -103,11 +103,7 @@ def main():
 
     if layout_mode == "Mobile":
         # Define icons to represent each day.
-        day_icons = {
-            "Day 1": "🟣",
-            "Day 2": "⚫",
-            "Day 3": "🔵",
-        }
+        day_icons = DAY_ICONS
 
         # Use 2-column grid in mobile view for better fit.
         num_cols = 2

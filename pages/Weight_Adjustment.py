@@ -3,6 +3,7 @@ import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
 import pytz
+from workouts import WORKOUT_DAYS, get_or_create_worksheet
 
 # Authenticate with Google Sheets API.
 def authenticate_google_sheets():
@@ -21,7 +22,7 @@ def get_workout_template(template_name):
     sheet_id = '1xkPGxluU_EYHz0eWPXnzq-VZMVedl-hgqzeEVp6eLTU'
     client = authenticate_google_sheets()
     sheet = client.open_by_key(sheet_id)
-    worksheet = sheet.worksheet(template_name)
+    worksheet = get_or_create_worksheet(sheet, template_name)
     return worksheet.get_all_records()
 
 # Update weight in the template sheet.
@@ -31,9 +32,8 @@ def update_workout_weight(exercise_name, new_weight):
     sheet = client.open_by_key(sheet_id)
 
     # Check each day for the exercise
-    workout_days = ["Day 1", "Day 2", "Day 3"]
-    for day in workout_days:
-        worksheet = sheet.worksheet(day)
+    for day in WORKOUT_DAYS:
+        worksheet = get_or_create_worksheet(sheet, day)
         records = worksheet.get_all_records()
         for i, record in enumerate(records):
             if record.get('Exercise Name') == exercise_name:
@@ -47,7 +47,7 @@ def update_workout_weight(exercise_name, new_weight):
 def main():
     st.title("🏋️ Weight Adjustment - Progressive Training")
 
-    workout_days = ["Day 1", "Day 2", "Day 3"]
+    workout_days = WORKOUT_DAYS
 
     # Get all workouts to initialize weights
     all_workouts = []
