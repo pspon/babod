@@ -189,7 +189,7 @@ def main():
                     })
                     streamlit_js_eval(js_expressions="parent.window.location.reload()")
 
-    st.text("Today is 2027-01-02-01")
+    st.text("Today is 2027-01-02-08")
 
 if __name__ == "__main__":
     main()
